@@ -1,0 +1,1665 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALLY FACTORY - ລະບົບຈັດການໂຮງງານນ້ຳດື່ມ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap');
+        
+        body {
+            box-sizing: border-box;
+            font-family: 'Noto Sans Lao', 'Saysettha OT', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79, 70, 229, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6 shadow-lg">
+        <div class="container mx-auto px-4">
+            <h1 class="text-4xl font-bold text-center mb-2 tracking-wide">ALLY FACTORY</h1>
+            <div class="text-center text-lg" id="currentDateTime"></div>
+        </div>
+    </header>
+
+    <!-- Main Navigation -->
+    <nav class="bg-white shadow-md py-4">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="showSection('sales')" class="btn-primary text-white py-3 px-6 rounded-lg font-semibold">
+                    📊 ການຂາຍ
+                </button>
+                <button onclick="showSection('customers')" class="btn-primary text-white py-3 px-6 rounded-lg font-semibold">
+                    👥 ລູກຄ້າ
+                </button>
+                <button onclick="showSection('products')" class="btn-primary text-white py-3 px-6 rounded-lg font-semibold">
+                    📦 ສິນຄ້າ
+                </button>
+                <button onclick="showSection('inventory')" class="btn-primary text-white py-3 px-6 rounded-lg font-semibold">
+                    📊 ສະຕອກ
+                </button>
+                <button onclick="showSection('reports')" class="btn-primary text-white py-3 px-6 rounded-lg font-semibold">
+                    📈 ລາຍງານ
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sales Section -->
+    <div id="sales" class="section container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg card-shadow p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">🛒 ການຂາຍ</h2>
+            
+            <!-- Quick Sale Form -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ຂາຍສິນຄ້າ</h3>
+                    <form id="saleForm" class="space-y-4">
+                        <div>
+                            <label for="customerSelect" class="block text-sm font-medium mb-1">ເລືອກລູກຄ້າ:</label>
+                            <select id="customerSelect" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">-- ເລືອກລູກຄ້າ --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="productSelect" class="block text-sm font-medium mb-1">ເລືອກສິນຄ້າ:</label>
+                            <select id="productSelect" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                <option value="">-- ເລືອກສິນຄ້າ --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="quantity" class="block text-sm font-medium mb-1">ຈຳນວນ:</label>
+                            <input type="number" id="quantity" min="1" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        
+                        <!-- Payment Section -->
+                        <div class="bg-blue-50 p-4 rounded-lg space-y-3">
+                            <h4 class="font-semibold text-blue-800">💰 ການຊຳລະ</h4>
+                            <div>
+                                <label for="paymentStatus" class="block text-sm font-medium mb-1">ສະຖານະການຊຳລະ:</label>
+                                <select id="paymentStatus" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" onchange="togglePaymentOptions()" required>
+                                    <option value="">-- ເລືອກການຊຳລະ --</option>
+                                    <option value="paid">✅ ຈ່າຍແລ້ວ</option>
+                                    <option value="debt">📝 ຕິດໜີ້</option>
+                                </select>
+                            </div>
+                            
+                            <div id="paymentMethodSection" class="hidden">
+                                <label for="paymentMethod" class="block text-sm font-medium mb-1">ວິທີການຊຳລະ:</label>
+                                <select id="paymentMethod" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                                    <option value="">-- ເລືອກວິທີການ --</option>
+                                    <option value="cash">💵 ຈ່າຍສົດ</option>
+                                    <option value="transfer">🏦 ໂອນເງິນ</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label for="paymentNote" class="block text-sm font-medium mb-1">ໝາຍເຫດການຊຳລະ:</label>
+                                <textarea id="paymentNote" placeholder="ເຊັ່ນ: ຈ່າຍຜ່ານ BCEL One, ຕິດໜີ້ຈ່າຍວັນທີ 15..." class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" rows="2" required></textarea>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                            ບັນທຶກການຂາຍ
+                        </button>
+                    </form>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ຍອດຂາຍມື້ນີ້</h3>
+                    <div class="bg-gradient-to-r from-green-400 to-blue-500 text-white p-6 rounded-lg">
+                        <div class="text-3xl font-bold" id="todaySales">0 ກີບ</div>
+                        <div class="text-sm opacity-90">ຍອດຂາຍທັງໝົດມື້ນີ້</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sales -->
+        <div class="bg-white rounded-lg card-shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">ການຂາຍລ່າສຸດ</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">ເວລາ</th>
+                            <th class="px-4 py-2 text-left">ລູກຄ້າ</th>
+                            <th class="px-4 py-2 text-left">ສິນຄ້າ</th>
+                            <th class="px-4 py-2 text-left">ຈຳນວນ</th>
+                            <th class="px-4 py-2 text-left">ລາຄາ</th>
+                            <th class="px-4 py-2 text-left">ການຊຳລະ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesHistory">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customers Section -->
+    <div id="customers" class="section hidden container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg card-shadow p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">👥 ຈັດການລູກຄ້າ</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Add Customer Form -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ເພີ່ມລູກຄ້າໃໝ່</h3>
+                    <form id="customerForm" class="space-y-4">
+                        <div>
+                            <label for="customerName" class="block text-sm font-medium mb-1">ຊື່ລູກຄ້າ:</label>
+                            <input type="text" id="customerName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="customerPhone" class="block text-sm font-medium mb-1">ເບີໂທ:</label>
+                            <input type="tel" id="customerPhone" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="customerVillage" class="block text-sm font-medium mb-1">ບ້ານ:</label>
+                            <select id="customerVillage" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">ເລືອກໝູ່ບ້ານ</option>
+                                <option value="ບ້ານ ໂພສີ">ບ້ານ ໂພສີ</option>
+                                <option value="ບ້ານ ໂພເງີນ">ບ້ານ ໂພເງີນ</option>
+                                <option value="ທົ່ງໂພເງີນ">ທົ່ງໂພເງີນ</option>
+                                <option value="ບ້ານ ສະຫວ່າງ">ບ້ານ ສະຫວ່າງ</option>
+                                <option value="ບ້ານ ປ່າຝາງ">ບ້ານ ປ່າຝາງ</option>
+                                <option value="ບ້ານ ຫ້ອມໃຕ້">ບ້ານ ຫ້ອມໃຕ້</option>
+                                <option value="ບ້ານ ດອນ">ບ້ານ ດອນ</option>
+                                <option value="ບ້ານ ຫາດກັນຊາ">ບ້ານ ຫາດກັນຊາ</option>
+                                <option value="ບ້ານ ຫາດດອກແກ້ວ">ບ້ານ ຫາດດອກແກ້ວ</option>
+                                <option value="ບ້ານ ຫົວຫ້າ">ບ້ານ ຫົວຫ້າ</option>
+                                <option value="ບ້ານ ແກ້ງປາຢ້າງ">ບ້ານ ແກ້ງປາຢ້າງ</option>
+                                <option value="ບ້ານ ນາທາມ">ບ້ານ ນາທາມ</option>
+                                <option value="ບ້ານ ສົມໂຮງ">ບ້ານ ສົມໂຮງ</option>
+                                <option value="ບ້ານ ບໍໂອ">ບ້ານ ບໍໂອ</option>
+                                <option value="ບ້ານ ທ່ານາ">ບ້ານ ທ່ານາ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="customerAddress" class="block text-sm font-medium mb-1">ທີ່ຢູ່ລະອຽດ:</label>
+                            <textarea id="customerAddress" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                            ເພີ່ມລູກຄ້າ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Search Customers -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ຄົ້ນຫາລູກຄ້າ</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <label for="searchCustomer" class="block text-sm font-medium mb-1">ຄົ້ນຫາ (ຊື່, ເບີໂທ, ບ້ານ):</label>
+                            <input type="text" id="searchCustomer" placeholder="ພິມຊື່, ເບີໂທ ຫຼື ບ້ານ..." class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div id="searchResults" class="space-y-2">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer List -->
+        <div class="bg-white rounded-lg card-shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">ລາຍຊື່ລູກຄ້າທັງໝົດ</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">ຊື່</th>
+                            <th class="px-4 py-2 text-left">ເບີໂທ</th>
+                            <th class="px-4 py-2 text-left">ບ້ານ</th>
+                            <th class="px-4 py-2 text-left">ທີ່ຢູ່</th>
+                            <th class="px-4 py-2 text-left">ການກະທຳ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <div id="products" class="section hidden container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg card-shadow p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">📦 ຈັດການສິນຄ້າ</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Add Product Form -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ເພີ່ມສິນຄ້າໃໝ່</h3>
+                    <form id="productForm" class="space-y-4">
+                        <div>
+                            <label for="productName" class="block text-sm font-medium mb-1">ຊື່ສິນຄ້າ:</label>
+                            <select id="productNameSelect" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 mb-2" onchange="fillProductData()">
+                                <option value="">-- ເລືອກສິນຄ້າຫຼັກ ຫຼື ພິມເອງ --</option>
+                                <option value="ນ້ຳດື່ມ 18 ລິດ">ນ້ຳດື່ມ 18 ລິດ</option>
+                                <option value="ນ້ຳກ້ອນ">ນ້ຳກ້ອນ</option>
+                                <option value="ນ້ຳດື່ມຈິວ 250ml">ນ້ຳດື່ມຈິວ 250ml</option>
+                                <option value="custom">ພິມຊື່ສິນຄ້າເອງ...</option>
+                            </select>
+                            <input type="text" id="productName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="ຫຼື ພິມຊື່ສິນຄ້າເອງ..." required>
+                        </div>
+                        <div>
+                            <label for="productPrice" class="block text-sm font-medium mb-1">ລາຄາ (ກີບ):</label>
+                            <input type="number" id="productPrice" min="0" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" oninput="calculateProductValue()" required>
+                        </div>
+                        <div>
+                            <label for="productStock" class="block text-sm font-medium mb-1">ຈຳນວນໃນສະຕອກ:</label>
+                            <input type="number" id="productStock" min="0" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" oninput="calculateProductValue()" required>
+                        </div>
+                        <div>
+                            <label for="productUnit" class="block text-sm font-medium mb-1">ຫົວໜ່ວຍ:</label>
+                            <input type="text" id="productUnit" placeholder="ຕຸກ, ເປົາ, ແພັກ..." class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="text-sm text-blue-600 mb-1">ມູນຄ່າສິນຄ້າທີ່ຈະເພີ່ມ:</div>
+                            <div class="text-2xl font-bold text-blue-800" id="calculatedValue">0 ກີບ</div>
+                            <div class="text-xs text-blue-500 mt-1">ລາຄາ × ຈຳນວນ = ມູນຄ່າທັງໝົດ</div>
+                        </div>
+                        <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                            ເພີ່ມສິນຄ້າ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Product Summary -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ສະຫຼຸບສິນຄ້າ</h3>
+                    <div class="space-y-3">
+                        <div class="bg-blue-100 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-blue-800" id="totalProducts">0</div>
+                            <div class="text-sm text-blue-600">ຊະນິດສິນຄ້າທັງໝົດ</div>
+                        </div>
+                        <div class="bg-purple-100 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-purple-800" id="totalValue">0 ກີບ</div>
+                            <div class="text-sm text-purple-600">ມູນຄ່າສິນຄ້າທັງໝົດ</div>
+                        </div>
+                        <div class="bg-green-100 p-4 rounded-lg">
+                            <div class="text-lg font-semibold text-green-800 mb-2">📦 ລາຍການສິນຄ້າ</div>
+                            <div id="productSummaryList" class="space-y-1 text-sm text-green-700">
+                                <!-- Product details will be loaded here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product List -->
+        <div class="bg-white rounded-lg card-shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">ລາຍການສິນຄ້າທັງໝົດ</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">ຊື່ສິນຄ້າ</th>
+                            <th class="px-4 py-2 text-left">ລາຄາ</th>
+                            <th class="px-4 py-2 text-left">ຫົວໜ່ວຍ</th>
+                            <th class="px-4 py-2 text-left">ການກະທຳ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory Section -->
+    <div id="inventory" class="section hidden container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg card-shadow p-6 mb-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">📊 ຈັດການສະຕອກ</h2>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Stock Adjustment Form -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ປັບປຸງສະຕອກ</h3>
+                    <form id="stockForm" class="space-y-4">
+                        <div>
+                            <label for="stockProductSelect" class="block text-sm font-medium mb-1">ເລືອກສິນຄ້າ:</label>
+                            <select id="stockProductSelect" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">-- ເລືອກສິນຄ້າ --</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stockAction" class="block text-sm font-medium mb-1">ປະເພດການປັບປຸງ:</label>
+                            <select id="stockAction" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">-- ເລືອກການກະທຳ --</option>
+                                <option value="add">➕ ເພີ່ມສະຕອກ</option>
+                                <option value="remove">➖ ຫຼຸດສະຕອກ</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stockQuantity" class="block text-sm font-medium mb-1">ຈຳນວນ:</label>
+                            <input type="number" id="stockQuantity" min="1" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <div>
+                            <label for="stockNote" class="block text-sm font-medium mb-1">ໝາຍເຫດ:</label>
+                            <input type="text" id="stockNote" placeholder="ເຊັ່ນ: ນຳເຂົ້າໃໝ່, ເສຍຫາຍ, ແຈກຟຣີ..." class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        </div>
+                        <button type="submit" class="w-full btn-primary text-white py-3 rounded-lg font-semibold">
+                            ບັນທຶກການປັບປຸງ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Stock Summary -->
+                <div>
+                    <h3 class="text-lg font-semibold mb-3">ສະຫຼຸບສະຕອກ</h3>
+                    <div class="space-y-3">
+                        <div class="bg-green-100 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-green-800" id="totalStock">0</div>
+                            <div class="text-sm text-green-600">ຈຳນວນສິນຄ້າທັງໝົດ</div>
+                        </div>
+                        <div class="bg-yellow-100 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-yellow-800" id="lowStockCount">0</div>
+                            <div class="text-sm text-yellow-600">ສິນຄ້າໃກ້ໝົດ</div>
+                        </div>
+                        <div class="bg-red-100 p-4 rounded-lg">
+                            <div class="text-2xl font-bold text-red-800" id="outOfStockCount">0</div>
+                            <div class="text-sm text-red-600">ສິນຄ້າໝົດແລ້ວ</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Current Stock Status -->
+        <div class="bg-white rounded-lg card-shadow p-6 mb-6">
+            <h3 class="text-lg font-semibold mb-4">🔍 ສະຖານະສະຕອກປັດຈຸບັນ</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">ຊື່ສິນຄ້າ</th>
+                            <th class="px-4 py-2 text-left">ຈຳນວນ</th>
+                            <th class="px-4 py-2 text-left">ຫົວໜ່ວຍ</th>
+                            <th class="px-4 py-2 text-left">ສະຖານະ</th>
+                            <th class="px-4 py-2 text-left">ການກະທຳ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockStatusList">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stock Movement History -->
+        <div class="bg-white rounded-lg card-shadow p-6">
+            <h3 class="text-lg font-semibold mb-4">📋 ປະຫວັດການເຄື່ອນໄຫວສະຕອກ</h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-2 text-left">ວັນທີ-ເວລາ</th>
+                            <th class="px-4 py-2 text-left">ສິນຄ້າ</th>
+                            <th class="px-4 py-2 text-left">ການກະທຳ</th>
+                            <th class="px-4 py-2 text-left">ຈຳນວນ</th>
+                            <th class="px-4 py-2 text-left">ໝາຍເຫດ</th>
+                            <th class="px-4 py-2 text-left">ຈັດການ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockMovementHistory">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Section -->
+    <div id="reports" class="section hidden container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg card-shadow p-6">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">📈 ລາຍງານ</h2>
+            
+            <div class="grid md:grid-cols-3 gap-6 mb-6">
+                <div class="bg-gradient-to-r from-blue-400 to-purple-500 text-white p-6 rounded-lg">
+                    <div class="text-2xl font-bold" id="reportTotalSales">0 ກີບ</div>
+                    <div class="text-sm opacity-90">ຍອດຂາຍທັງໝົດ</div>
+                </div>
+                <div class="bg-gradient-to-r from-green-400 to-blue-500 text-white p-6 rounded-lg">
+                    <div class="text-2xl font-bold" id="reportTotalCustomers">0</div>
+                    <div class="text-sm opacity-90">ລູກຄ້າທັງໝົດ</div>
+                </div>
+                <div class="bg-gradient-to-r from-purple-400 to-pink-500 text-white p-6 rounded-lg">
+                    <div class="text-2xl font-bold" id="reportTotalTransactions">0</div>
+                    <div class="text-sm opacity-90">ການຂາຍທັງໝົດ</div>
+                </div>
+            </div>
+
+            <!-- Daily Sales Report -->
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold mb-3">ລາຍງານຍອດຂາຍລາຍວັນ</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left">ວັນທີ</th>
+                                <th class="px-4 py-2 text-left">ຈຳນວນການຂາຍ</th>
+                                <th class="px-4 py-2 text-left">ຍອດຂາຍ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dailySalesReport">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Purchase History -->
+            <div>
+                <h3 class="text-lg font-semibold mb-3">ປະຫວັດການຊື້ທັງໝົດ</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left">ວັນທີ-ເວລາ</th>
+                                <th class="px-4 py-2 text-left">ລູກຄ້າ</th>
+                                <th class="px-4 py-2 text-left">ສິນຄ້າ</th>
+                                <th class="px-4 py-2 text-left">ຈຳນວນ</th>
+                                <th class="px-4 py-2 text-left">ລາຄາ</th>
+                                <th class="px-4 py-2 text-left">ການຊຳລະ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allSalesHistory">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Customer Modal -->
+    <div id="editCustomerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-semibold mb-4">ແກ້ໄຂຂໍ້ມູນລູກຄ້າ</h3>
+            <form id="editCustomerForm" class="space-y-4">
+                <input type="hidden" id="editCustomerId">
+                <div>
+                    <label for="editCustomerName" class="block text-sm font-medium mb-1">ຊື່ລູກຄ້າ:</label>
+                    <input type="text" id="editCustomerName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editCustomerPhone" class="block text-sm font-medium mb-1">ເບີໂທ:</label>
+                    <input type="tel" id="editCustomerPhone" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editCustomerVillage" class="block text-sm font-medium mb-1">ບ້ານ:</label>
+                    <select id="editCustomerVillage" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <option value="">ເລືອກໝູ່ບ້ານ</option>
+                        <option value="ບ້ານ ໂພສີ">ບ້ານ ໂພສີ</option>
+                        <option value="ບ້ານ ໂພເງີນ">ບ້ານ ໂພເງີນ</option>
+                        <option value="ທົ່ງໂພເງີນ">ທົ່ງໂພເງີນ</option>
+                        <option value="ບ້ານ ສະຫວ່າງ">ບ້ານ ສະຫວ່າງ</option>
+                        <option value="ບ້ານ ປ່າຝາງ">ບ້ານ ປ່າຝາງ</option>
+                        <option value="ບ້ານ ຫ້ອມໃຕ້">ບ້ານ ຫ້ອມໃຕ້</option>
+                        <option value="ບ້ານ ດອນ">ບ້ານ ດອນ</option>
+                        <option value="ບ້ານ ຫາດກັນຊາ">ບ້ານ ຫາດກັນຊາ</option>
+                        <option value="ບ້ານ ຫາດດອກແກ້ວ">ບ້ານ ຫາດດອກແກ້ວ</option>
+                        <option value="ບ້ານ ຫົວຫ້າ">ບ້ານ ຫົວຫ້າ</option>
+                        <option value="ບ້ານ ແກ້ງປາຢ້າງ">ບ້ານ ແກ້ງປາຢ້າງ</option>
+                        <option value="ບ້ານ ນາທາມ">ບ້ານ ນາທາມ</option>
+                        <option value="ບ້ານ ສົມໂຮງ">ບ້ານ ສົມໂຮງ</option>
+                        <option value="ບ້ານ ບໍໂອ">ບ້ານ ບໍໂອ</option>
+                        <option value="ບ້ານ ທ່ານາ">ບ້ານ ທ່ານາ</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editCustomerAddress" class="block text-sm font-medium mb-1">ທີ່ຢູ່ລະອຽດ:</label>
+                    <textarea id="editCustomerAddress" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                        ບັນທຶກ
+                    </button>
+                    <button type="button" onclick="closeEditModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold">
+                        ຍົກເລີກ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-semibold mb-4">ແກ້ໄຂຂໍ້ມູນສິນຄ້າ</h3>
+            <form id="editProductForm" class="space-y-4">
+                <input type="hidden" id="editProductId">
+                <div>
+                    <label for="editProductName" class="block text-sm font-medium mb-1">ຊື່ສິນຄ້າ:</label>
+                    <input type="text" id="editProductName" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editProductPrice" class="block text-sm font-medium mb-1">ລາຄາ (ກີບ):</label>
+                    <input type="number" id="editProductPrice" min="0" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editProductStock" class="block text-sm font-medium mb-1">ຈຳນວນໃນສະຕອກ:</label>
+                    <input type="number" id="editProductStock" min="0" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editProductUnit" class="block text-sm font-medium mb-1">ຫົວໜ່ວຍ:</label>
+                    <input type="text" id="editProductUnit" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                        ບັນທຶກ
+                    </button>
+                    <button type="button" onclick="closeEditProductModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold">
+                        ຍົກເລີກ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Stock Movement Modal -->
+    <div id="editStockModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+            <h3 class="text-lg font-semibold mb-4">✏️ ແກ້ໄຂການເຄື່ອນໄຫວສະຕອກ</h3>
+            <form id="editStockForm" class="space-y-4">
+                <input type="hidden" id="editStockMovementId">
+                <div>
+                    <label for="editStockProductName" class="block text-sm font-medium mb-1">ສິນຄ້າ:</label>
+                    <input type="text" id="editStockProductName" class="w-full p-3 border rounded-lg bg-gray-100" readonly>
+                </div>
+                <div>
+                    <label for="editStockActionSelect" class="block text-sm font-medium mb-1">ປະເພດການປັບປຸງ:</label>
+                    <select id="editStockActionSelect" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                        <option value="add">➕ ເພີ່ມສະຕອກ</option>
+                        <option value="remove">➖ ຫຼຸດສະຕອກ</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="editStockQuantityInput" class="block text-sm font-medium mb-1">ຈຳນວນ:</label>
+                    <input type="number" id="editStockQuantityInput" min="1" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div>
+                    <label for="editStockNoteInput" class="block text-sm font-medium mb-1">ໝາຍເຫດ:</label>
+                    <input type="text" id="editStockNoteInput" class="w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500" required>
+                </div>
+                <div class="flex space-x-3">
+                    <button type="submit" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                        ບັນທຶກການແກ້ໄຂ
+                    </button>
+                    <button type="button" onclick="closeEditStockModal()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold">
+                        ຍົກເລີກ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data Storage
+        let customers = JSON.parse(localStorage.getItem('customers')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let stockMovements = JSON.parse(localStorage.getItem('stockMovements')) || [];
+        
+        // Initialize default products if empty
+        if (products.length === 0) {
+            products = [
+                {id: 1, name: 'ນ້ຳດື່ມ 18 ລິດ', price: 10000, stock: 0, unit: 'ຕຸກ'},
+                {id: 2, name: 'ນ້ຳກ້ອນ', price: 22000, stock: 0, unit: 'ເປົາ'},
+                {id: 3, name: 'ນ້ຳດື່ມຈິວ 250ml', price: 29000, stock: 0, unit: 'ແພັກ'}
+            ];
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            showSection('sales');
+            loadCustomers();
+            loadProducts();
+            loadSales();
+            updateReports();
+        });
+
+        // Update Date Time
+        function updateDateTime() {
+            const now = new Date();
+            const laoMonths = [
+                'ມັງກອນ', 'ກຸມພາ', 'ມີນາ', 'ເມສາ', 'ພຶດສະພາ', 'ມິຖຸນາ',
+                'ກໍລະກົດ', 'ສິງຫາ', 'ກັນຍາ', 'ຕຸລາ', 'ພະຈິກ', 'ທັນວາ'
+            ];
+            const laoDays = ['ອາທິດ', 'ຈັນ', 'ອັງຄານ', 'ພຸດ', 'ພະຫັດ', 'ສຸກ', 'ເສົາ'];
+            
+            const dayName = laoDays[now.getDay()];
+            const day = now.getDate();
+            const month = laoMonths[now.getMonth()];
+            const year = now.getFullYear();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            const seconds = now.getSeconds().toString().padStart(2, '0');
+            
+            document.getElementById('currentDateTime').textContent = 
+                `ວັນ${dayName} ທີ ${day} ເດືອນ${month} ປີ ${year} - ${hours}:${minutes}:${seconds} ໂມງ`;
+        }
+
+        // Show Section
+        function showSection(sectionName) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            document.getElementById(sectionName).classList.remove('hidden');
+            
+            if (sectionName === 'reports') {
+                updateReports();
+            } else if (sectionName === 'inventory') {
+                loadStockMovements();
+            }
+        }
+
+        // Customer Management
+        document.getElementById('customerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customer = {
+                id: Date.now(),
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                village: document.getElementById('customerVillage').value,
+                address: document.getElementById('customerAddress').value
+            };
+            
+            customers.push(customer);
+            localStorage.setItem('customers', JSON.stringify(customers));
+            loadCustomers();
+            this.reset();
+            showSuccessMessage('ເພີ່ມລູກຄ້າສຳເລັດແລ້ວ!');
+        });
+
+        function loadCustomers() {
+            const customerList = document.getElementById('customerList');
+            const customerSelect = document.getElementById('customerSelect');
+            
+            customerList.innerHTML = '';
+            customerSelect.innerHTML = '<option value="">-- ເລືອກລູກຄ້າ --</option>';
+            
+            customers.forEach(customer => {
+                // Table row
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2">${customer.name}</td>
+                    <td class="px-4 py-2">${customer.phone}</td>
+                    <td class="px-4 py-2">${customer.village}</td>
+                    <td class="px-4 py-2">${customer.address}</td>
+                    <td class="px-4 py-2">
+                        <button onclick="editCustomer(${customer.id})" class="bg-blue-500 text-white px-3 py-1 rounded text-sm mr-2">ແກ້ໄຂ</button>
+                        <button onclick="deleteCustomer(${customer.id})" class="bg-red-500 text-white px-3 py-1 rounded text-sm">ລົບ</button>
+                    </td>
+                `;
+                customerList.appendChild(row);
+                
+                // Select option
+                const option = document.createElement('option');
+                option.value = customer.id;
+                option.textContent = `${customer.name} - ${customer.village}`;
+                customerSelect.appendChild(option);
+            });
+        }
+
+        function editCustomer(id) {
+            const customer = customers.find(c => c.id === id);
+            if (customer) {
+                document.getElementById('editCustomerId').value = customer.id;
+                document.getElementById('editCustomerName').value = customer.name;
+                document.getElementById('editCustomerPhone').value = customer.phone;
+                document.getElementById('editCustomerVillage').value = customer.village;
+                document.getElementById('editCustomerAddress').value = customer.address;
+                document.getElementById('editCustomerModal').classList.remove('hidden');
+                document.getElementById('editCustomerModal').classList.add('flex');
+            }
+        }
+
+        function closeEditModal() {
+            document.getElementById('editCustomerModal').classList.add('hidden');
+            document.getElementById('editCustomerModal').classList.remove('flex');
+        }
+
+        document.getElementById('editCustomerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editCustomerId').value);
+            const customerIndex = customers.findIndex(c => c.id === id);
+            
+            if (customerIndex !== -1) {
+                customers[customerIndex] = {
+                    id: id,
+                    name: document.getElementById('editCustomerName').value,
+                    phone: document.getElementById('editCustomerPhone').value,
+                    village: document.getElementById('editCustomerVillage').value,
+                    address: document.getElementById('editCustomerAddress').value
+                };
+                
+                localStorage.setItem('customers', JSON.stringify(customers));
+                loadCustomers();
+                closeEditModal();
+                showSuccessMessage('ແກ້ໄຂຂໍ້ມູນລູກຄ້າສຳເລັດແລ້ວ!');
+            }
+        });
+
+        function deleteCustomer(id) {
+            const customerToDelete = customers.find(c => c.id === id);
+            if (!customerToDelete) return;
+            
+            showConfirmDialog(
+                'ຢືນຢັນການລົບ',
+                `ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບລູກຄ້າ: "${customerToDelete.name}"`,
+                () => {
+                    customers = customers.filter(c => c.id !== id);
+                    localStorage.setItem('customers', JSON.stringify(customers));
+                    loadCustomers();
+                    showSuccessMessage('ລົບລູກຄ້າສຳເລັດແລ້ວ!');
+                }
+            );
+        }
+
+        // Select customer from search results
+        function selectCustomerFromSearch(customerId) {
+            document.getElementById('customerSelect').value = customerId;
+            document.getElementById('searchResults').innerHTML = '';
+            document.getElementById('searchCustomer').value = '';
+        }
+
+        // Search Customers
+        document.getElementById('searchCustomer').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const results = document.getElementById('searchResults');
+            
+            if (searchTerm.length < 2) {
+                results.innerHTML = '';
+                return;
+            }
+            
+            const filteredCustomers = customers.filter(customer => 
+                customer.name.toLowerCase().includes(searchTerm) ||
+                customer.phone.includes(searchTerm) ||
+                customer.village.toLowerCase().includes(searchTerm)
+            );
+            
+            results.innerHTML = '';
+            filteredCustomers.forEach(customer => {
+                const div = document.createElement('div');
+                div.className = 'p-3 border rounded-lg hover:bg-gray-50';
+                div.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="flex-1 cursor-pointer" onclick="selectCustomerFromSearch(${customer.id})">
+                            <div class="font-semibold">${customer.name}</div>
+                            <div class="text-sm text-gray-600">${customer.phone} - ${customer.village}</div>
+                            <div class="text-xs text-gray-500">${customer.address}</div>
+                        </div>
+                        <div class="flex space-x-2 ml-3">
+                            <button onclick="editCustomer(${customer.id})" class="bg-blue-500 text-white px-2 py-1 rounded text-xs hover:bg-blue-600">
+                                ແກ້ໄຂ
+                            </button>
+                            <button onclick="deleteCustomer(${customer.id})" class="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600">
+                                ລົບ
+                            </button>
+                        </div>
+                    </div>
+                `;
+                results.appendChild(div);
+            });
+        });
+
+        // Product Management
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const product = {
+                id: Date.now(),
+                name: document.getElementById('productName').value,
+                price: parseInt(document.getElementById('productPrice').value),
+                stock: parseInt(document.getElementById('productStock').value),
+                unit: document.getElementById('productUnit').value
+            };
+            
+            products.push(product);
+            localStorage.setItem('products', JSON.stringify(products));
+            loadProducts();
+            this.reset();
+            showSuccessMessage('ເພີ່ມສິນຄ້າສຳເລັດແລ້ວ!');
+        });
+
+        function loadProducts() {
+            const productList = document.getElementById('productList');
+            const productSelect = document.getElementById('productSelect');
+            const stockProductSelect = document.getElementById('stockProductSelect');
+            
+            productList.innerHTML = '';
+            productSelect.innerHTML = '<option value="">-- ເລືອກສິນຄ້າ --</option>';
+            if (stockProductSelect) {
+                stockProductSelect.innerHTML = '<option value="">-- ເລືອກສິນຄ້າ --</option>';
+            }
+            
+            let totalProducts = 0;
+            let totalValue = 0;
+            
+            products.forEach(product => {
+                totalProducts++;
+                totalValue += product.price * product.stock;
+                
+                // Table row for products page (no stock info)
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2">${product.name}</td>
+                    <td class="px-4 py-2">${product.price.toLocaleString()} ກີບ</td>
+                    <td class="px-4 py-2">${product.unit || 'ຊິ້ນ'}</td>
+                    <td class="px-4 py-2">
+                        <button onclick="editProduct(${product.id})" class="bg-blue-500 text-white px-3 py-1 rounded text-sm mr-2">ແກ້ໄຂ</button>
+                        <button onclick="deleteProduct(${product.id})" class="bg-red-500 text-white px-3 py-1 rounded text-sm">ລົບ</button>
+                    </td>
+                `;
+                productList.appendChild(row);
+                
+                // Select option for sales
+                if (product.stock > 0) {
+                    const option = document.createElement('option');
+                    option.value = product.id;
+                    option.textContent = `${product.name} - ${product.price.toLocaleString()} ກີບ/${product.unit || 'ຊິ້ນ'} (ເຫຼືອ: ${product.stock})`;
+                    productSelect.appendChild(option);
+                }
+                
+                // Select option for stock management
+                if (stockProductSelect) {
+                    const stockOption = document.createElement('option');
+                    stockOption.value = product.id;
+                    stockOption.textContent = `${product.name} (ປັດຈຸບັນ: ${product.stock} ${product.unit})`;
+                    stockProductSelect.appendChild(stockOption);
+                }
+            });
+            
+            document.getElementById('totalProducts').textContent = totalProducts;
+            if (document.getElementById('totalValue')) {
+                document.getElementById('totalValue').textContent = totalValue.toLocaleString() + ' ກີບ';
+            }
+            
+            // Update product summary list
+            const productSummaryList = document.getElementById('productSummaryList');
+            if (productSummaryList) {
+                productSummaryList.innerHTML = '';
+                
+                if (products.length === 0) {
+                    productSummaryList.innerHTML = '<div class="text-gray-500 italic">ຍັງບໍ່ມີສິນຄ້າ</div>';
+                } else {
+                    products.forEach(product => {
+                        const div = document.createElement('div');
+                        div.className = 'flex justify-between items-center py-1 border-b border-green-200 last:border-b-0';
+                        div.innerHTML = `
+                            <span class="font-medium">${product.name}</span>
+                            <span class="text-green-600">${product.stock} ${product.unit || 'ຊິ້ນ'}</span>
+                        `;
+                        productSummaryList.appendChild(div);
+                    });
+                }
+            }
+            
+            // Update stock status
+            loadStockStatus();
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('editProductId').value = product.id;
+                document.getElementById('editProductName').value = product.name;
+                document.getElementById('editProductPrice').value = product.price;
+                document.getElementById('editProductStock').value = product.stock;
+                document.getElementById('editProductUnit').value = product.unit || '';
+                document.getElementById('editProductModal').classList.remove('hidden');
+                document.getElementById('editProductModal').classList.add('flex');
+            }
+        }
+
+        function closeEditProductModal() {
+            document.getElementById('editProductModal').classList.add('hidden');
+            document.getElementById('editProductModal').classList.remove('flex');
+        }
+
+        document.getElementById('editProductForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = parseInt(document.getElementById('editProductId').value);
+            const productIndex = products.findIndex(p => p.id === id);
+            
+            if (productIndex !== -1) {
+                products[productIndex] = {
+                    id: id,
+                    name: document.getElementById('editProductName').value,
+                    price: parseInt(document.getElementById('editProductPrice').value),
+                    stock: parseInt(document.getElementById('editProductStock').value),
+                    unit: document.getElementById('editProductUnit').value
+                };
+                
+                localStorage.setItem('products', JSON.stringify(products));
+                loadProducts();
+                closeEditProductModal();
+                showSuccessMessage('ແກ້ໄຂຂໍ້ມູນສິນຄ້າສຳເລັດແລ້ວ!');
+            }
+        });
+
+        function deleteProduct(id) {
+            const productToDelete = products.find(p => p.id === id);
+            if (!productToDelete) return;
+            
+            showConfirmDialog(
+                'ຢືນຢັນການລົບ',
+                `ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບສິນຄ້າ: "${productToDelete.name}"`,
+                () => {
+                    products = products.filter(p => p.id !== id);
+                    localStorage.setItem('products', JSON.stringify(products));
+                    loadProducts();
+                    showSuccessMessage('ລົບສິນຄ້າສຳເລັດແລ້ວ!');
+                }
+            );
+        }
+
+        // Payment Options Toggle
+        function togglePaymentOptions() {
+            const paymentStatus = document.getElementById('paymentStatus').value;
+            const paymentMethodSection = document.getElementById('paymentMethodSection');
+            const paymentMethod = document.getElementById('paymentMethod');
+            
+            if (paymentStatus === 'paid') {
+                paymentMethodSection.classList.remove('hidden');
+                paymentMethod.required = true;
+            } else {
+                paymentMethodSection.classList.add('hidden');
+                paymentMethod.required = false;
+                paymentMethod.value = '';
+            }
+        }
+
+        // Sales Management
+        document.getElementById('saleForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const customerId = parseInt(document.getElementById('customerSelect').value);
+            const productId = parseInt(document.getElementById('productSelect').value);
+            const quantity = parseInt(document.getElementById('quantity').value);
+            const paymentStatus = document.getElementById('paymentStatus').value;
+            const paymentMethod = document.getElementById('paymentMethod').value;
+            const paymentNote = document.getElementById('paymentNote').value;
+            
+            if (!customerId || !productId || !quantity || !paymentStatus || !paymentNote) {
+                showErrorMessage('ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບຖ້ວນ!');
+                return;
+            }
+            
+            if (paymentStatus === 'paid' && !paymentMethod) {
+                showErrorMessage('ກະລຸນາເລືອກວິທີການຊຳລະ!');
+                return;
+            }
+            
+            const customer = customers.find(c => c.id === customerId);
+            const product = products.find(p => p.id === productId);
+            
+            if (product.stock < quantity) {
+                showErrorMessage('ສິນຄ້າໃນສະຕອກບໍ່ພຽງພໍ!');
+                return;
+            }
+            
+            const sale = {
+                id: Date.now(),
+                customerId: customerId,
+                customerName: customer.name,
+                productId: productId,
+                productName: product.name,
+                quantity: quantity,
+                price: product.price,
+                unit: product.unit,
+                total: product.price * quantity,
+                paymentStatus: paymentStatus,
+                paymentMethod: paymentMethod || null,
+                paymentNote: paymentNote,
+                date: new Date().toISOString()
+            };
+            
+            // Update stock and record movement
+            const oldStock = product.stock;
+            product.stock -= quantity;
+            
+            // Record stock movement for sale
+            const movement = {
+                id: Date.now() + 1,
+                productId: productId,
+                productName: product.name,
+                action: 'sale',
+                quantity: quantity,
+                oldStock: oldStock,
+                newStock: product.stock,
+                note: `ຂາຍໃຫ້: ${customer.name}`,
+                date: new Date().toISOString()
+            };
+            
+            stockMovements.push(movement);
+            sales.push(sale);
+            
+            localStorage.setItem('sales', JSON.stringify(sales));
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('stockMovements', JSON.stringify(stockMovements));
+            
+            loadProducts();
+            loadSales();
+            updateTodaySales();
+            this.reset();
+            
+            // Reset payment fields
+            document.getElementById('paymentMethodSection').classList.add('hidden');
+            document.getElementById('paymentMethod').required = false;
+            
+            showSuccessMessage('ບັນທຶກການຂາຍສຳເລັດແລ້ວ!');
+        });
+
+        // Stock Management Functions
+        document.getElementById('stockForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const productId = parseInt(document.getElementById('stockProductSelect').value);
+            const action = document.getElementById('stockAction').value;
+            const quantity = parseInt(document.getElementById('stockQuantity').value);
+            const note = document.getElementById('stockNote').value;
+            
+            if (!productId || !action || !quantity || !note) {
+                showErrorMessage('ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບຖ້ວນ!');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) {
+                showErrorMessage('ບໍ່ພົບສິນຄ້າທີ່ເລືອກ!');
+                return;
+            }
+            
+            let newStock = product.stock;
+            if (action === 'add') {
+                newStock += quantity;
+            } else if (action === 'remove') {
+                if (quantity > product.stock) {
+                    showErrorMessage('ບໍ່ສາມາດຫຼຸດສະຕອກເກີນຈຳນວນທີ່ມີຢູ່!');
+                    return;
+                }
+                newStock -= quantity;
+            }
+            
+            // Record stock movement
+            const movement = {
+                id: Date.now(),
+                productId: productId,
+                productName: product.name,
+                action: action,
+                quantity: quantity,
+                oldStock: product.stock,
+                newStock: newStock,
+                note: note,
+                date: new Date().toISOString()
+            };
+            
+            stockMovements.push(movement);
+            product.stock = newStock;
+            
+            localStorage.setItem('stockMovements', JSON.stringify(stockMovements));
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            loadProducts();
+            loadStockMovements();
+            loadStockStatus();
+            this.reset();
+            
+            const actionText = action === 'add' ? 'ເພີ່ມ' : 'ຫຼຸດ';
+            showSuccessMessage(`${actionText}ສະຕອກສຳເລັດແລ້ວ! ${product.name}: ${movement.oldStock} → ${newStock} ${product.unit}`);
+        });
+
+        function loadStockStatus() {
+            const stockStatusList = document.getElementById('stockStatusList');
+            if (!stockStatusList) return;
+            
+            stockStatusList.innerHTML = '';
+            
+            let totalStock = 0;
+            let lowStockCount = 0;
+            let outOfStockCount = 0;
+            
+            products.forEach(product => {
+                totalStock += product.stock;
+                
+                if (product.stock === 0) {
+                    outOfStockCount++;
+                } else if (product.stock <= 10) {
+                    lowStockCount++;
+                }
+                
+                const row = document.createElement('tr');
+                const status = product.stock > 10 ? 
+                    '<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">ພຽງພໍ</span>' :
+                    product.stock > 0 ?
+                    '<span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">ໃກ້ໝົດ</span>' :
+                    '<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">ໝົດແລ້ວ</span>';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${product.name}</td>
+                    <td class="px-4 py-2 font-bold">${product.stock}</td>
+                    <td class="px-4 py-2">${product.unit || 'ຊິ້ນ'}</td>
+                    <td class="px-4 py-2">${status}</td>
+                    <td class="px-4 py-2">
+                        <button onclick="quickAdjustStock(${product.id}, 'add')" class="bg-green-500 text-white px-2 py-1 rounded text-sm mr-1">+</button>
+                        <button onclick="quickAdjustStock(${product.id}, 'remove')" class="bg-red-500 text-white px-2 py-1 rounded text-sm mr-1">-</button>
+                        <button onclick="editStockMovement(${product.id})" class="bg-blue-500 text-white px-2 py-1 rounded text-sm mr-1">✏️</button>
+                        <button onclick="deleteStockMovement(${product.id})" class="bg-red-600 text-white px-2 py-1 rounded text-sm">🗑️</button>
+                    </td>
+                `;
+                stockStatusList.appendChild(row);
+            });
+            
+            // Update summary
+            if (document.getElementById('totalStock')) {
+                document.getElementById('totalStock').textContent = totalStock;
+            }
+            if (document.getElementById('lowStockCount')) {
+                document.getElementById('lowStockCount').textContent = lowStockCount;
+            }
+            if (document.getElementById('outOfStockCount')) {
+                document.getElementById('outOfStockCount').textContent = outOfStockCount;
+            }
+        }
+
+        function quickAdjustStock(productId, action) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // Create quick adjustment modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+                    <h3 class="text-lg font-semibold mb-4">${action === 'add' ? '➕ ເພີ່ມສະຕອກ' : '➖ ຫຼຸດສະຕອກ'}</h3>
+                    <p class="mb-4"><strong>ສິນຄ້າ:</strong> ${product.name}</p>
+                    <p class="mb-4"><strong>ສະຕອກປັດຈຸບັນ:</strong> ${product.stock} ${product.unit}</p>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">ຈຳນວນ:</label>
+                            <input type="number" id="quickQuantity" min="1" ${action === 'remove' ? `max="${product.stock}"` : ''} class="w-full p-3 border rounded-lg" required>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium mb-1">ໝາຍເຫດ:</label>
+                            <input type="text" id="quickNote" placeholder="${action === 'add' ? 'ນຳເຂົ້າ...' : 'ເສຍຫາຍ...'}" class="w-full p-3 border rounded-lg" required>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3 mt-6">
+                        <button onclick="confirmQuickAdjust(${productId}, '${action}')" class="flex-1 btn-primary text-white py-3 rounded-lg font-semibold">
+                            ບັນທຶກ
+                        </button>
+                        <button onclick="cancelQuickAdjust()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold">
+                            ຍົກເລີກ
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById('quickQuantity').focus();
+        }
+
+        function confirmQuickAdjust(productId, action) {
+            const quantity = parseInt(document.getElementById('quickQuantity').value);
+            const note = document.getElementById('quickNote').value;
+            
+            if (!quantity || !note) {
+                showErrorMessage('ກະລຸນາຕື່ມຂໍ້ມູນໃຫ້ຄົບຖ້ວນ!');
+                return;
+            }
+            
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            let newStock = product.stock;
+            if (action === 'add') {
+                newStock += quantity;
+            } else if (action === 'remove') {
+                if (quantity > product.stock) {
+                    showErrorMessage('ບໍ່ສາມາດຫຼຸດສະຕອກເກີນຈຳນວນທີ່ມີຢູ່!');
+                    return;
+                }
+                newStock -= quantity;
+            }
+            
+            // Record stock movement
+            const movement = {
+                id: Date.now(),
+                productId: productId,
+                productName: product.name,
+                action: action,
+                quantity: quantity,
+                oldStock: product.stock,
+                newStock: newStock,
+                note: note,
+                date: new Date().toISOString()
+            };
+            
+            stockMovements.push(movement);
+            product.stock = newStock;
+            
+            localStorage.setItem('stockMovements', JSON.stringify(stockMovements));
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            loadProducts();
+            loadStockMovements();
+            loadStockStatus();
+            cancelQuickAdjust();
+            
+            const actionText = action === 'add' ? 'ເພີ່ມ' : 'ຫຼຸດ';
+            showSuccessMessage(`${actionText}ສະຕອກສຳເລັດ! ${product.name}: ${movement.oldStock} → ${newStock} ${product.unit}`);
+        }
+
+        function cancelQuickAdjust() {
+            const modal = document.querySelector('.fixed.inset-0.bg-black.bg-opacity-50');
+            if (modal) modal.remove();
+        }
+
+        // New Stock Movement Edit/Delete Functions
+        function editStockMovement(productId) {
+            // Find the latest stock movement for this product (excluding sales)
+            const productMovements = stockMovements.filter(m => 
+                m.productId === productId && m.action !== 'sale'
+            ).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (productMovements.length === 0) {
+                showErrorMessage('ບໍ່ພົບການເຄື່ອນໄຫວສະຕອກທີ່ສາມາດແກ້ໄຂໄດ້!');
+                return;
+            }
+            
+            const movement = productMovements[0];
+            const product = products.find(p => p.id === productId);
+            
+            document.getElementById('editStockMovementId').value = movement.id;
+            document.getElementById('editStockProductName').value = product.name;
+            document.getElementById('editStockActionSelect').value = movement.action;
+            document.getElementById('editStockQuantityInput').value = movement.quantity;
+            document.getElementById('editStockNoteInput').value = movement.note;
+            
+            document.getElementById('editStockModal').classList.remove('hidden');
+            document.getElementById('editStockModal').classList.add('flex');
+        }
+
+        function closeEditStockModal() {
+            document.getElementById('editStockModal').classList.add('hidden');
+            document.getElementById('editStockModal').classList.remove('flex');
+        }
+
+        document.getElementById('editStockForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const movementId = parseInt(document.getElementById('editStockMovementId').value);
+            const newAction = document.getElementById('editStockActionSelect').value;
+            const newQuantity = parseInt(document.getElementById('editStockQuantityInput').value);
+            const newNote = document.getElementById('editStockNoteInput').value;
+            
+            const movementIndex = stockMovements.findIndex(m => m.id === movementId);
+            if (movementIndex === -1) {
+                showErrorMessage('ບໍ່ພົບການເຄື່ອນໄຫວທີ່ຕ້ອງການແກ້ໄຂ!');
+                return;
+            }
+            
+            const movement = stockMovements[movementIndex];
+            const product = products.find(p => p.id === movement.productId);
+            
+            // Reverse the old movement effect
+            if (movement.action === 'add') {
+                product.stock -= movement.quantity;
+            } else if (movement.action === 'remove') {
+                product.stock += movement.quantity;
+            }
+            
+            // Apply the new movement effect
+            if (newAction === 'add') {
+                product.stock += newQuantity;
+            } else if (newAction === 'remove') {
+                if (newQuantity > product.stock) {
+                    // Restore old effect if new one is invalid
+                    if (movement.action === 'add') {
+                        product.stock += movement.quantity;
+                    } else if (movement.action === 'remove') {
+                        product.stock -= movement.quantity;
+                    }
+                    showErrorMessage('ບໍ່ສາມາດຫຼຸດສະຕອກເກີນຈຳນວນທີ່ມີຢູ່!');
+                    return;
+                }
+                product.stock -= newQuantity;
+            }
+            
+            // Update the movement record
+            stockMovements[movementIndex] = {
+                ...movement,
+                action: newAction,
+                quantity: newQuantity,
+                note: newNote,
+                newStock: product.stock
+            };
+            
+            localStorage.setItem('stockMovements', JSON.stringify(stockMovements));
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            loadProducts();
+            loadStockMovements();
+            loadStockStatus();
+            closeEditStockModal();
+            
+            showSuccessMessage('ແກ້ໄຂການເຄື່ອນໄຫວສະຕອກສຳເລັດແລ້ວ!');
+        });
+
+        function deleteStockMovement(productId) {
+            // Find the latest stock movement for this product (excluding sales)
+            const productMovements = stockMovements.filter(m => 
+                m.productId === productId && m.action !== 'sale'
+            ).sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (productMovements.length === 0) {
+                showErrorMessage('ບໍ່ພົບການເຄື່ອນໄຫວສະຕອກທີ່ສາມາດລົບໄດ້!');
+                return;
+            }
+            
+            const movement = productMovements[0];
+            const product = products.find(p => p.id === productId);
+            
+            showConfirmDialog(
+                'ຢືນຢັນການລົບ',
+                `ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລົບການເຄື່ອນໄຫວສະຕອກ: "${movement.note}" (${movement.quantity} ${product.unit})`,
+                () => {
+                    // Reverse the movement effect
+                    if (movement.action === 'add') {
+                        product.stock -= movement.quantity;
+                    } else if (movement.action === 'remove') {
+                        product.stock += movement.quantity;
+                    }
+                    
+                    // Remove the movement record
+                    const movementIndex = stockMovements.findIndex(m => m.id === movement.id);
+                    stockMovements.splice(movementIndex, 1);
+                    
+                    localStorage.setItem('stockMovements', JSON.stringify(stockMovements));
+                    localStorage.setItem('products', JSON.stringify(products));
+                    
+                    loadProducts();
+                    loadStockMovements();
+                    loadStockStatus();
+                    
+                    showSuccessMessage('ລົບການເຄື່ອນໄຫວສະຕອກສຳເລັດແລ້ວ!');
+                }
+            );
+        }
+
+        function loadStockMovements() {
+            const stockMovementHistory = document.getElementById('stockMovementHistory');
+            if (!stockMovementHistory) return;
+            
+            stockMovementHistory.innerHTML = '';
+            
+            // Show recent movements first
+            const recentMovements = stockMovements.slice(-20).reverse();
+            
+            recentMovements.forEach(movement => {
+                const row = document.createElement('tr');
+                const date = new Date(movement.date);
+                const actionText = movement.action === 'add' ? 
+                    '<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">➕ ເພີ່ມ</span>' :
+                    movement.action === 'remove' ?
+                    '<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">➖ ຫຼຸດ</span>' :
+                    '<span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">📦 ຂາຍ</span>';
+                
+                // Only show edit/delete buttons for non-sale movements
+                const actionButtons = movement.action !== 'sale' ? `
+                    <button onclick="editStockMovement(${movement.productId})" class="bg-blue-500 text-white px-2 py-1 rounded text-xs mr-1">✏️</button>
+                    <button onclick="deleteStockMovement(${movement.productId})" class="bg-red-500 text-white px-2 py-1 rounded text-xs">🗑️</button>
+                ` : '<span class="text-gray-400 text-xs">ບໍ່ສາມາດແກ້ໄຂ</span>';
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${date.toLocaleDateString('lo-LA')} ${date.toLocaleTimeString('lo-LA')}</td>
+                    <td class="px-4 py-2">${movement.productName}</td>
+                    <td class="px-4 py-2">${actionText}</td>
+                    <td class="px-4 py-2">${movement.quantity}</td>
+                    <td class="px-4 py-2">${movement.note}</td>
+                    <td class="px-4 py-2">${actionButtons}</td>
+                `;
+                stockMovementHistory.appendChild(row);
+            });
+        }
+
+        function loadSales() {
+            const salesHistory = document.getElementById('salesHistory');
+            salesHistory.innerHTML = '';
+            
+            const recentSales = sales.slice(-10).reverse();
+            
+            recentSales.forEach(sale => {
+                const row = document.createElement('tr');
+                const date = new Date(sale.date);
+                
+                // Payment status display
+                let paymentDisplay = '';
+                if (sale.paymentStatus === 'paid') {
+                    const methodText = sale.paymentMethod === 'cash' ? '💵 ສົດ' : '🏦 ໂອນ';
+                    paymentDisplay = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">✅ ${methodText}</span>`;
+                } else if (sale.paymentStatus === 'debt') {
+                    paymentDisplay = '<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">📝 ຕິດໜີ້</span>';
+                }
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${date.toLocaleTimeString('lo-LA')}</td>
+                    <td class="px-4 py-2">${sale.customerName}</td>
+                    <td class="px-4 py-2">${sale.productName}</td>
+                    <td class="px-4 py-2">${sale.quantity} ${sale.unit || 'ຊິ້ນ'}</td>
+                    <td class="px-4 py-2">${sale.total.toLocaleString()} ກີບ</td>
+                    <td class="px-4 py-2">
+                        ${paymentDisplay}
+                        ${sale.paymentNote ? `<div class="text-xs text-gray-600 mt-1">${sale.paymentNote}</div>` : ''}
+                    </td>
+                `;
+                salesHistory.appendChild(row);
+            });
+        }
+
+        function updateTodaySales() {
+            const today = new Date().toDateString();
+            const todaySales = sales.filter(sale => 
+                new Date(sale.date).toDateString() === today
+            );
+            
+            const total = todaySales.reduce((sum, sale) => sum + sale.total, 0);
+            document.getElementById('todaySales').textContent = `${total.toLocaleString()} ກີບ`;
+        }
+
+        // Fill product data when selecting from dropdown
+        function fillProductData() {
+            const select = document.getElementById('productNameSelect');
+            const nameInput = document.getElementById('productName');
+            const priceInput = document.getElementById('productPrice');
+            const unitInput = document.getElementById('productUnit');
+            
+            if (select.value === 'custom' || select.value === '') {
+                nameInput.value = '';
+                nameInput.focus();
+                calculateProductValue();
+                return;
+            }
+            
+            nameInput.value = select.value;
+            
+            // Set default values for main products
+            switch(select.value) {
+                case 'ນ້ຳດື່ມ 18 ລິດ':
+                    priceInput.value = '10000';
+                    unitInput.value = 'ຕຸກ';
+                    break;
+                case 'ນ້ຳກ້ອນ':
+                    priceInput.value = '22000';
+                    unitInput.value = 'ເປົາ';
+                    break;
+                case 'ນ້ຳດື່ມຈິວ 250ml':
+                    priceInput.value = '29000';
+                    unitInput.value = 'ແພັກ';
+                    break;
+            }
+            
+            // Calculate value after filling data
+            calculateProductValue();
+        }
+
+        // Calculate product value automatically
+        function calculateProductValue() {
+            const price = parseFloat(document.getElementById('productPrice').value) || 0;
+            const stock = parseFloat(document.getElementById('productStock').value) || 0;
+            const totalValue = price * stock;
+            
+            const calculatedValueElement = document.getElementById('calculatedValue');
+            if (calculatedValueElement) {
+                calculatedValueElement.textContent = totalValue.toLocaleString() + ' ກີບ';
+            }
+        }
+
+        function updateReports() {
+            // Total sales
+            const totalSales = sales.reduce((sum, sale) => sum + sale.total, 0);
+            document.getElementById('reportTotalSales').textContent = `${totalSales.toLocaleString()} ກີບ`;
+            
+            // Total customers
+            document.getElementById('reportTotalCustomers').textContent = customers.length;
+            
+            // Total transactions
+            document.getElementById('reportTotalTransactions').textContent = sales.length;
+            
+            // Daily sales report
+            const dailySales = {};
+            sales.forEach(sale => {
+                const date = new Date(sale.date).toDateString();
+                if (!dailySales[date]) {
+                    dailySales[date] = { count: 0, total: 0 };
+                }
+                dailySales[date].count++;
+                dailySales[date].total += sale.total;
+            });
+            
+            const dailySalesReport = document.getElementById('dailySalesReport');
+            dailySalesReport.innerHTML = '';
+            
+            Object.keys(dailySales).reverse().forEach(date => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-2">${new Date(date).toLocaleDateString('lo-LA')}</td>
+                    <td class="px-4 py-2">${dailySales[date].count}</td>
+                    <td class="px-4 py-2">${dailySales[date].total.toLocaleString()} ກີບ</td>
+                `;
+                dailySalesReport.appendChild(row);
+            });
+            
+            // All sales history
+            const allSalesHistory = document.getElementById('allSalesHistory');
+            allSalesHistory.innerHTML = '';
+            
+            sales.slice().reverse().forEach(sale => {
+                const row = document.createElement('tr');
+                const date = new Date(sale.date);
+                
+                // Payment status display for reports
+                let paymentDisplay = '';
+                if (sale.paymentStatus === 'paid') {
+                    const methodText = sale.paymentMethod === 'cash' ? '💵 ສົດ' : '🏦 ໂອນ';
+                    paymentDisplay = `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-sm">✅ ${methodText}</span>`;
+                } else if (sale.paymentStatus === 'debt') {
+                    paymentDisplay = '<span class="bg-red-100 text-red-800 px-2 py-1 rounded text-sm">📝 ຕິດໜີ້</span>';
+                } else {
+                    // For old sales without payment info
+                    paymentDisplay = '<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-sm">-</span>';
+                }
+                
+                row.innerHTML = `
+                    <td class="px-4 py-2">${date.toLocaleDateString('lo-LA')} ${date.toLocaleTimeString('lo-LA')}</td>
+                    <td class="px-4 py-2">${sale.customerName}</td>
+                    <td class="px-4 py-2">${sale.productName}</td>
+                    <td class="px-4 py-2">${sale.quantity} ${sale.unit || 'ຊິ້ນ'}</td>
+                    <td class="px-4 py-2">${sale.total.toLocaleString()} ກີບ</td>
+                    <td class="px-4 py-2">
+                        ${paymentDisplay}
+                        ${sale.paymentNote ? `<div class="text-xs text-gray-600 mt-1">${sale.paymentNote}</div>` : ''}
+                    </td>
+                `;
+                allSalesHistory.appendChild(row);
+            });
+            
+            updateTodaySales();
+        }
+
+        // Utility Functions for Better UX
+        function showSuccessMessage(message) {
+            const successMsg = document.createElement('div');
+            successMsg.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg z-50 shadow-lg';
+            successMsg.textContent = message;
+            document.body.appendChild(successMsg);
+            setTimeout(() => successMsg.remove(), 3000);
+        }
+
+        function showErrorMessage(message) {
+            const errorMsg = document.createElement('div');
+            errorMsg.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg z-50 shadow-lg';
+            errorMsg.textContent = message;
+            document.body.appendChild(errorMsg);
+            setTimeout(() => errorMsg.remove(), 4000);
+        }
+
+        function showConfirmDialog(title, message, onConfirm) {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50';
+            modal.innerHTML = `
+                <div class="bg-white rounded-lg p-6 w-full max-w-md mx-4">
+                    <h3 class="text-lg font-semibold mb-4 text-red-600">${title}</h3>
+                    <p class="mb-6">${message}</p>
+                    <div class="flex space-x-3">
+                        <button onclick="confirmAction()" class="flex-1 bg-red-500 text-white py-3 rounded-lg font-semibold hover:bg-red-600">
+                            ຢືນຢັນ
+                        </button>
+                        <button onclick="cancelAction()" class="flex-1 bg-gray-500 text-white py-3 rounded-lg font-semibold hover:bg-gray-600">
+                            ຍົກເລີກ
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add event handlers
+            window.confirmAction = () => {
+                onConfirm();
+                modal.remove();
+                delete window.confirmAction;
+                delete window.cancelAction;
+            };
+            
+            window.cancelAction = () => {
+                modal.remove();
+                delete window.confirmAction;
+                delete window.cancelAction;
+            };
+            
+            document.body.appendChild(modal);
+        }
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f64fee94028951',t:'MTc2MDYwNDY2NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
